@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Pengumuman Hasil Seleksi Cyber Creative 19</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+        color: #e0e7ff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 40px 10px;
+    }
+
+    h1 {
+        font-weight: 600;
+        font-size: 2rem;
+        text-align: center;
+        color: #dbeafe;
+        margin-bottom: 5px;
+        text-shadow: 0 0 8px #93c5fd;
+    }
+
+    p.description {
+        max-width: 400px;
+        font-weight: 400;
+        font-size: 0.95rem;
+        text-align: center;
+        color: #cbd5e1;
+        margin-top: 0;
+        margin-bottom: 25px;
+    }
+
+    .form-container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 20px 25px;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgb(59 130 246 / 0.4);
+        width: 320px;
+        text-align: center;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 12px 14px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: none;
+        font-size: 1rem;
+        color: #1e40af;
+        font-weight: 600;
+        outline: none;
+        background: #bfdbfe;
+        transition: background-color 0.3s ease;
+    }
+
+    select:focus, input:focus {
+        background: #93c5fd;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px 0;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #dbeafe;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgb(37 99 235 / 0.6);
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+        box-shadow: 0 6px 20px rgb(29 78 216 / 0.8);
+    }
+
+    .result {
+        margin-top: 25px;
+        padding: 20px 25px;
+        border-radius: 12px;
+        display: none;
+        animation: fadeIn 0.5s ease-in-out;
+        font-size: 1rem;
+        text-align: left;
+        box-shadow: 0 4px 20px rgb(0 0 0 / 0.3);
+    }
+
+    .lolos {
+        background: #1e40af;
+        border-left: 6px solid #3b82f6;
+        color: #dbeafe;
+    }
+
+    .tidak-lolos {
+        background: #b91c1c;
+        border-left: 6px solid #f87171;
+        color: #fee2e2;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(-10px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    .error {
+        color: #f87171;
+        font-size: 0.9rem;
+        margin-top: 8px;
+        font-weight: 600;
+    }
+
+    .loading {
+        display: none;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.15);
+        border-left-color: #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: auto;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .result a {
+        color: #93c5fd;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .result a:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+
+<h1>📢 Pengumuman Seleksi Cyber Creative 19</h1>
+<p class="description">Masukkan kelas dan kode unik Anda untuk melihat hasil seleksi.<br>
+Pastikan kode sesuai dengan kelas yang dipilih.</p>
+
+<div class="form-container">
+    <select id="kelas">
+        <option value="">-- Pilih Kelas --</option>
+        <option value="AXIOO">AXIOO</option>
+        <option value="TKJ 1">TKJ 1</option>
+        <option value="TKJ 2">TKJ 2</option>
+    </select>
+    <input type="text" id="kode" placeholder="Masukkan kode unik..." autocomplete="off" />
+    <button onclick="cekHasil()">Cek Hasil</button>
+    <div id="error" class="error"></div>
+</div>
+
+<div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Sedang memproses data...</p>
+</div>
+
+<div id="result" class="result"></div>
+
+<script>
+const data = [
+    { kode: "AX-1001", nama: "Irvan Rivandi", status: "TIDAK LOLOS", kelas: "AXIOO" },
+    { kode: "TK1-1002", nama: "Erlangga Aditya", status: "LOLOS", kelas: "TKJ 1" },
+    { kode: "TK2-1003", nama: "Bagas Rizky", status: "TIDAK LOLOS", kelas: "TKJ 2" }
+];
+
+const prefix = {
+    "AXIOO": "AX-",
+    "TKJ 1": "TK1-",
+    "TKJ 2": "TK2-"
+};
+
+function cekHasil() {
+    const kelas = document.getElementById("kelas").value;
+    const kode = document.getElementById("kode").value.trim().toUpperCase();
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const loadingEl = document.getElementById("loading");
+
+    errorEl.textContent = "";
+    resultEl.style.display = "none";
+
+    if (!kelas || !kode) {
+        errorEl.textContent = "⚠️ Harap pilih kelas dan masukkan kode unik.";
+        return;
+    }
+
+    if (!kode.startsWith(prefix[kelas])) {
+        errorEl.textContent = "⚠️ Kode tidak sesuai dengan kelas yang dipilih.";
+        return;
+    }
+
+    const siswa = data.find(s => s.kode === kode && s.kelas === kelas);
+    if (!siswa) {
+        errorEl.textContent = "⚠️ Data tidak ditemukan.";
+        return;
+    }
+
+    loadingEl.style.display = "block";
+
+    setTimeout(() => {
+        loadingEl.style.display = "none";
+        let html = `<h3>${siswa.nama}</h3>`;
+
+        if (siswa.status === "LOLOS") {
+            html += `<p>🎉 <strong>SELAMAT!</strong> Kamu lolos tahap seleksi Cyber Creative 19💙</p>
+            <p>Selamat datang di The Community Of Cyber Creative Gen 19💙<br>
+            Kamu telah menjadi salah satu bagian dari kami! Semoga kamu nyaman di Organisasi Cyber Creative ^^</p>
+            <p><strong>HARAP MASUK GRUP BARU CYBER CREATIVE 19 :</strong><br>
+            <a href="https://wa.me/linkgrup" target="_blank">Link WhatsApp Grup</a></p>`;
+            resultEl.className = "result lolos";
+        } else {
+            html += `<p>❌ <strong>MAAF,</strong> Kamu tidak lolos seleksi Cyber Creative 19❗️</p>
+            <p>Kami sangat menghargai semangat dan usaha yang sudah kamu tunjukkan.<br>
+            Jangan berkecil hati, perjalanan kamu tidak berhenti di sini.<br>
+            Tetap dukung dan hormati keluarga besar Cyber Creative, karena suatu saat nanti kesempatan lain mungkin akan datang untukmu 💪</p>`;
+            resultEl.className = "result tidak-lolos";
+        }
+
+        resultEl.innerHTML = html;
+        resultEl.style.display = "block";
+    }, 1500);
+}
+</script>
+
+</body>
+</html>
